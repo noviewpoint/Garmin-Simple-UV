@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" version="3">
+    <iq:application
+        id="4c9f2d8a-7b61-4d3e-9a20-6f5c1b8e3d42"
+        type="watch-app"
+        name="@Strings.AppName"
+        entry="MainApp"
+        minApiLevel="3.2.0">
+        <iq:products>
+            <iq:product id="venu3s"/>
+        </iq:products>
+        <iq:permissions>
+            <iq:uses-permission id="Positioning"/>
+            <iq:uses-permission id="Communications"/>
+        </iq:permissions>
+    </iq:application>
+</iq:manifest>
