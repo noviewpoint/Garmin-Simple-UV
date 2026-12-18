@@ -1,5 +1,6 @@
 import Toybox.Communications;
 import Toybox.Graphics;
+import Toybox.Lang;
 import Toybox.Position;
 import Toybox.WatchUi;
 
@@ -27,6 +28,7 @@ class UVIndexView extends WatchUi.View {
             return;
         }
 
+        // Position.Location.toDegrees() returns Double coordinates.
         var coords = info.position.toDegrees();
         var latitude = coords[0];
         var longitude = coords[1];
@@ -36,7 +38,7 @@ class UVIndexView extends WatchUi.View {
         requestUv(latitude, longitude);
     }
 
-    private function requestUv(latitude as Number, longitude as Number) as Void {
+    private function requestUv(latitude as Lang.Numeric, longitude as Lang.Numeric) as Void {
         var url = "https://api.open-meteo.com/v1/forecast?latitude="
             + latitude.format("%.4f")
             + "&longitude=" + longitude.format("%.4f")
@@ -64,15 +66,25 @@ class UVIndexView extends WatchUi.View {
             return;
         }
 
-        var uv = current["uv_index"] as Number;
+        // JSON decimal values are floating-point values, not integer Number values.
+        var uv = current["uv_index"] as Lang.Numeric;
         _uvText = uv.format("%.1f");
         _riskText = riskCategory(uv);
-        _lastUpdated = current.hasKey("time") ? current["time"].toString() : "";
+
+        _lastUpdated = "";
+        if (current.hasKey("time") && current["time"] != null) {
+            var timeText = current["time"].toString();
+            // Open-Meteo returns local ISO time; show just HH:mm to fit the watch.
+            if (timeText.length() >= 16) {
+                _lastUpdated = "Updated " + timeText.substring(11, 16);
+            }
+        }
+
         _status = "Current UV index";
         WatchUi.requestUpdate();
     }
 
-    private function riskCategory(uv as Number) as String {
+    private function riskCategory(uv as Lang.Numeric) as String {
         if (uv < 3) {
             return "LOW";
         } else if (uv < 6) {
